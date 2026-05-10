@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Personal Finance App' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Chart.js for charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-brand">
+        <a href="/" class="brand-logo">💰 Finance Tracker</a>
+      </div>
+      
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link">Dashboard</a></li>
+        <li><a href="/transactions" class="nav-link">Transactions</a></li>
+        <li><a href="/add" class="nav-link btn-primary">+ Add Transaction</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">

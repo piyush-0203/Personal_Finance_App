@@ -1,0 +1,141 @@
+<%- include('layout/header') %>
+
+  <!-- Dashboard Page -->
+  <div class="dashboard">
+    <!-- Page Title -->
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Welcome back! Here's your financial overview</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="card summary-card balance">
+        <div class="card-icon">💵</div>
+        <div class="card-content">
+          <h3>Total Balance</h3>
+          <p class="amount">₹<%= summary.balance.toFixed(2) %></p>
+        </div>
+      </div>
+
+      <div class="card summary-card income">
+        <div class="card-icon">📈</div>
+        <div class="card-content">
+          <h3>Total Income</h3>
+          <p class="amount">₹<%= summary.totalIncome.toFixed(2) %></p>
+        </div>
+      </div>
+
+      <div class="card summary-card expense">
+        <div class="card-icon">📉</div>
+        <div class="card-content">
+          <h3>Total Expenses</h3>
+          <p class="amount">₹<%= summary.totalExpense.toFixed(2) %></p>
+        </div>
+      </div>
+
+      <div class="card summary-card transactions">
+        <div class="card-icon">📊</div>
+        <div class="card-content">
+          <h3>Total Transactions</h3>
+          <p class="amount"><%= summary.transactionCount %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      <div class="card">
+        <h2>Expenses by Category</h2>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="recent-section">
+      <div class="section-header">
+        <h2>Recent Transactions</h2>
+        <a href="/transactions" class="btn-secondary">View All</a>
+      </div>
+
+      <% if (recentTransactions.length > 0) { %>
+        <div class="transactions-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentTransactions.forEach(transaction => { %>
+                <tr class="<%= transaction.type.toLowerCase() %>-row">
+                  <td><%= new Date(transaction.date).toLocaleDateString() %></td>
+                  <td><%= transaction.title %></td>
+                  <td><span class="category-badge"><%= transaction.category %></span></td>
+                  <td>
+                    <span class="type-badge <%= transaction.type.toLowerCase() %>">
+                      <%= transaction.type %>
+                    </span>
+                  </td>
+                  <td class="amount <%= transaction.type.toLowerCase() %>">
+                    <%= transaction.type === 'Income' ? '+' : '-' %>₹<%= transaction.amount.toFixed(2) %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p>No transactions yet. Start by <a href="/add">adding a transaction</a></p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Chart Script -->
+  <script>
+    // Prepare data from server
+    const expensesByCategory = <%- JSON.stringify(expensesByCategory) %>;
+    
+    // Only show chart if there's data
+    if (expensesByCategory.length > 0) {
+      const labels = expensesByCategory.map(item => item.category);
+      const data = expensesByCategory.map(item => item.total);
+      
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: [
+              '#FF6384',
+              '#36A2EB',
+              '#FFCE56',
+              '#4BC0C0',
+              '#9966FF',
+              '#FF9F40'
+            ],
+            borderColor: '#fff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+  </script>
+
+<%- include('layout/footer') %>

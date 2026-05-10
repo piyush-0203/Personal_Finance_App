@@ -1,0 +1,117 @@
+<%- include('layout/header') %>
+
+  <!-- Transactions Page -->
+  <div class="transactions-page">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>All Transactions</h1>
+      <a href="/add" class="btn-primary">+ Add Transaction</a>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="summary-stats">
+      <div class="stat">
+        <span class="stat-label">Balance</span>
+        <span class="stat-value">₹<%= summary.balance.toFixed(2) %></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Income</span>
+        <span class="stat-value income">+₹<%= summary.totalIncome.toFixed(2) %></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Expenses</span>
+        <span class="stat-value expense">-₹<%= summary.totalExpense.toFixed(2) %></span>
+      </div>
+    </div>
+
+    <!-- Transactions List -->
+    <% if (transactions.length > 0) { %>
+      <div class="card transactions-card">
+        <div class="transactions-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% transactions.forEach(transaction => { %>
+                <tr class="<%= transaction.type.toLowerCase() %>-row" id="transaction-<%= transaction.id %>">
+                  <td><%= new Date(transaction.date).toLocaleDateString() %></td>
+                  <td><%= transaction.title %></td>
+                  <td>
+                    <span class="category-badge">
+                      <%= transaction.category %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="type-badge <%= transaction.type.toLowerCase() %>">
+                      <%= transaction.type %>
+                    </span>
+                  </td>
+                  <td class="amount <%= transaction.type.toLowerCase() %>">
+                    <%= transaction.type === 'Income' ? '+' : '-' %>₹<%= transaction.amount.toFixed(2) %>
+                  </td>
+                  <td>
+                    <button class="btn-delete" onclick="deleteTransaction(<%= transaction.id %>)">
+                      🗑️ Delete
+                    </button>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No transactions yet.</p>
+        <a href="/add" class="btn-primary">Add your first transaction</a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Delete Function -->
+  <script>
+    function deleteTransaction(id) {
+      if (confirm('Are you sure you want to delete this transaction?')) {
+        fetch(`/delete/${id}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Remove row from table
+            const row = document.getElementById(`transaction-${id}`);
+            if (row) {
+              row.style.opacity = '0.5';
+              row.style.textDecoration = 'line-through';
+              setTimeout(() => {
+                row.remove();
+              }, 300);
+            }
+            // Reload page after short delay
+            setTimeout(() => {
+              location.reload();
+            }, 500);
+          } else {
+            alert('Error: ' + data.message);
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error deleting transaction');
+        });
+      }
+    }
+  </script>
+
+<%- include('layout/footer') %>

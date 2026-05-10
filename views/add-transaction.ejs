@@ -1,0 +1,160 @@
+<%- include('layout/header') %>
+
+  <!-- Add Transaction Page -->
+  <div class="add-transaction-page">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Add New Transaction</h1>
+      <p>Record your income or expense</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card form-card">
+      <form id="transactionForm" onsubmit="handleFormSubmit(event)">
+        
+        <!-- Title Field -->
+        <div class="form-group">
+          <label for="title">Transaction Title *</label>
+          <input 
+            type="text" 
+            id="title" 
+            name="title" 
+            placeholder="e.g., Grocery shopping, Monthly salary"
+            required
+          >
+          <small>What is this transaction for?</small>
+        </div>
+
+        <!-- Amount Field -->
+        <div class="form-group">
+          <label for="amount">Amount (₹) *</label>
+          <input 
+            type="number" 
+            id="amount" 
+            name="amount" 
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            required
+          >
+          <small>Enter the transaction amount</small>
+        </div>
+
+        <!-- Type Selection -->
+        <div class="form-group">
+          <label>Type *</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="type" value="Income" required>
+              <span class="radio-custom income"></span>
+              Income
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="type" value="Expense" required>
+              <span class="radio-custom expense"></span>
+              Expense
+            </label>
+          </div>
+          <small>Is this money coming in or going out?</small>
+        </div>
+
+        <!-- Category Selection -->
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>"><%= cat %></option>
+            <% }); %>
+          </select>
+          <small>Choose the category that best fits</small>
+        </div>
+
+        <!-- Date Field -->
+        <div class="form-group">
+          <label for="date">Date *</label>
+          <input 
+            type="date" 
+            id="date" 
+            name="date" 
+            value="<%= today %>"
+            required
+          >
+          <small>When did this transaction happen?</small>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="form-buttons">
+          <button type="submit" class="btn-primary btn-large">
+            ✓ Add Transaction
+          </button>
+          <a href="/transactions" class="btn-secondary btn-large">
+            ← Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="message" class="message-container" style="display: none;"></div>
+  </div>
+
+  <!-- Form Submission Script -->
+  <script>
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      
+      // Get form data
+      const formData = new FormData(document.getElementById('transactionForm'));
+      const data = Object.fromEntries(formData);
+      
+      // Validate
+      if (!data.title || !data.amount || !data.type || !data.category || !data.date) {
+        showMessage('Please fill in all fields', 'error');
+        return;
+      }
+      
+      // Send to server
+      fetch('/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showMessage('✓ Transaction added successfully!', 'success');
+          // Clear form
+          document.getElementById('transactionForm').reset();
+          document.getElementById('date').value = '<%= today %>';
+          
+          // Redirect after 1.5 seconds
+          setTimeout(() => {
+            window.location.href = '/transactions';
+          }, 1500);
+        } else {
+          showMessage('✗ ' + data.message, 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showMessage('✗ Error adding transaction', 'error');
+      });
+    }
+    
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = `message-container message-${type}`;
+      messageDiv.style.display = 'block';
+      
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        messageDiv.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+
+<%- include('layout/footer') %>
